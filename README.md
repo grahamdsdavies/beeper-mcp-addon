@@ -182,7 +182,7 @@ It's made for periodic checks ("anything new in the club's groups since this mor
 
 ### `set_draft`
 
-`chatID`, `text` (Markdown allowed; mention someone with `[@Name](https://matrix.to/#/<userID>)`) and optionally `replace` (default `false`). Nothing is sent: the draft waits in the chat's message box, and its text syncs to your other devices. Beeper applies a draft about a second after accepting it, so the tool reads it back, for up to 8 seconds, before saying it landed.
+`chatID`, `text` (Markdown allowed; mention someone with `[@Name](https://matrix.to/#/<userID>)`) and optionally `replace` (default `false`). Nothing is sent: the draft waits in the chat's message box, and its text syncs to your other devices. Beeper applies a draft about a second after accepting it, so the tool reads it back, for up to 8 seconds, before saying it landed. It returns the text it found: if you were typing in that chat at that moment, it can be yours instead.
 
 If the chat already has a draft, it's left unchanged and the error gives its text. `replace: true` overwrites it, attachments included, and returns the old text (your client should ask first). Drafts are text only, and can't target a thread or reply to a message: they land in the main chat.
 
@@ -192,7 +192,7 @@ If the chat already has a draft, it's left unchanged and the error gives its tex
 
 ### `clear_draft`
 
-`chatID`. Removes the draft, attachments included, checks that it's gone and returns the text it had. Your client should ask first.
+`chatID`. Removes the draft, attachments included, checks that it's gone and returns the text it had (also in the error, if that check fails). Your client should ask first.
 
 ### `notify_on_message`
 

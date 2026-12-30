@@ -49,10 +49,16 @@ export async function clearDraft(api: Api, chatID: string, timeoutMs = APPLY_TIM
   const chat = await readChat(api, chatID);
   const removed = draftOf(chat);
   if (removed) {
-    await patchDraft(api, chat.id, null);
-    if (!(await waitForDraft(api, chat.id, false, timeoutMs))) {
-      throw new Error("Beeper accepted the request, but the chat still shows its draft. Nothing was sent.");
+    // Beeper may still apply the change after an error here: the error must give the text back.
+    const atRisk = ` The draft may still be removed; its text was: ${JSON.stringify(removed.text)}`;
+    let cleared: DraftChat | undefined;
+    try {
+      await patchDraft(api, chat.id, null);
+      cleared = await waitForDraft(api, chat.id, false, timeoutMs);
+    } catch (err) {
+      throw new Error(`${err instanceof Error ? err.message : err}${atRisk}`);
     }
+    if (!cleared) throw new Error(`Beeper accepted the request, but the chat still shows its draft. Nothing was sent.${atRisk}`);
   }
   return { chat, removed };
 }

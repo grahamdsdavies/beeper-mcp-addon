@@ -102,9 +102,23 @@ test("empty text is refused, and an unknown chat is an error", async () => {
 test("a change that never lands is reported, with the text it removed", async () => {
   const chat = (d) => ({ id: FULL_ID, draft: d });
   const stuck = async (_path, init) => (init ? {} : chat({ text: "old" }));
-  await assert.rejects(clearDraft(stuck, "42", 50), /still shows its draft/);
+  await assert.rejects(clearDraft(stuck, "42", 50), /still shows its draft.*its text was: "old"/s);
+  await assert.rejects(setDraft(stuck, "42", "new", true, 50), /still shows its draft.*its text was: "old"/s);
 
   let current = { text: "old" };
   const dropsNew = async (_path, init) => (init ? ((current = null), {}) : chat(current));
   await assert.rejects(setDraft(dropsNew, "42", "new", true, 50), /shows no draft.*its text was: "old"/s);
+});
+
+test("an error while clearing gives the text back, as Beeper may still remove it", async () => {
+  const failsAfterPatch = () => {
+    let patched = false;
+    return async (_path, init) => {
+      if (init) return (patched = true), {};
+      if (patched) throw new Error("Beeper Desktop is not reachable");
+      return { id: FULL_ID, draft: { text: "<p>old</p>" } };
+    };
+  };
+  await assert.rejects(clearDraft(failsAfterPatch(), "42", 50), /not reachable.*its text was: "old"/s);
+  await assert.rejects(setDraft(failsAfterPatch(), "42", "new", true, 50), /not reachable.*its text was: "old"/s);
 });

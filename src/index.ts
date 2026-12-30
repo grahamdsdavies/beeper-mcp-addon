@@ -851,6 +851,7 @@ server.registerTool(
       "Put text in a chat's message box as a draft, without sending it and without opening the chat in Beeper's window: " +
       "it also works while the screen is locked. The user reviews and sends it themselves; the text syncs to their other devices. " +
       "The draft is read back to check that it landed (this can take a few seconds). " +
+      "Check that the returned text is yours: if the user was typing in that chat at that moment, it can be theirs instead. " +
       "If the chat already has a draft, it is left unchanged and returned in an error: confirm with the user before passing replace: true. " +
       "Drafts can't target a thread or reply to a message: they land in the main chat.",
     inputSchema: {
